@@ -1,0 +1,185 @@
+{% extends 'users/base.html' %}
+{% load static %}
+{% block home %}
+    <!-- main -->
+    <section class="section main_section pt-5 pb-5 mb-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-6 mt-5 pt-5">
+                    <h1 class="main_head mx-auto mt-5 me-auto pt-5">
+                        Find <span class="text-gm">Like-Minded</span> Roommates
+                    </h1>
+                    <h2>
+                        & <span>PGs</span> for&nbsp;
+                        <span class="typewrite" data-period="1000" data-type='[ "Students...", "Professionals..." ]'>
+                            <span class="wrap"></span>
+                        </span>
+                    </h2>
+                    <h5 class="txt_spc mt-5">Share you room with right roommates</h5>
+                    <a href="{% url 'properties' %}" class="btn main_btn w-50 fw-bold">
+                        Find my PG <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="col-lg-6 col-md-6 main_img mt-5 pt-5">
+                    <img src="{% static './img/pg.png' %}" class="img-fluid" alt="main" />
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- End of main -->
+    <!--check Form Availability-->
+    <!-- body -->
+    {% if prop %}
+    <section class="section prop_section pt-0">
+        <div class="container availability-form">
+            <div class="row pt-5 border-0">
+                <span class="heading">
+                    <h3 class="heading text-center fw-400 h-font">
+                        <span>Find Your Desired PG</span>
+                    </h3>
+                </span>
+                <div class="col-lg-10 filter_panel bg-white py-3 mx-auto px-5 rounded">
+                    <div class="col-lg-12 mt-2">
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                          {{ message|safe }}
+                          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                    <form method="post" action="#filtered-search-properties">
+                        {% csrf_token %}
+                        <div class="row align-items-end">
+                            <div class="col-lg-3 mb-3">
+                                <label class="form-label mt-2 fw-medium">Gender</label>
+                                <select class="form-select shadow-none cursor-pointer" name="gender">
+                                    <option selected disabled>-- Select Option --</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 mb-3">
+                                <label class="form-label mt-2 fw-medium">Location</label>
+                                <select class="form-select shadow-none cursor-pointer" name="location">
+                                    <option selected disabled>-- Open to select --</option>
+                                    {% for loc in location %}
+                                    <option value="{{loc}}">{{loc|title}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-lg-3 mb-2">
+                                <label class="form-label fw-medium mt-2">Price Range</label>
+                                <div class="slidecontainer mb-0 pb-0">
+                                    <input type="range" min="{{min_price}}" max="{{max_price}}" step="100" name="price" value="price" class="slider" id="myRange" />
+                                    <label class="fw-medium">Upto: <span id="demo" class="fw-normal"></span></label>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 d-grid gap-2 mb-0">
+                                <button type="submit" class="btn mybtn btn-sm">
+                                    <i class="fa-brands fa-sistrix fa-lg"></i>&nbsp;&nbsp; Filter Result
+                                </button>
+                                <a class="w-100 text-danger text-center fw-medium link-danger link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="{% url 'home' %}">Reset filter</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <!--Our PG(s)-->
+                <div class="col-lg-12 pt-3" id="filtered-search-properties">
+                    <div class="row">                    
+                    {% for p in prop %}
+                        <div class="col-lg-3 col-md-6 mt-5">
+                            <div class="card custom_card shadow" onclick="window.location='properties/{{ p.prop_slug }}'">
+                                <img src="{{p.prop_img.url}}" class="card-img-top" alt="{{p.prop_img}}" />
+                                <div class="card-body">
+                                    <h5 class="card-title theme_color">{{ p.prop_name|title|truncatechars:20 }}</h5>
+                                    <h6 class="fw-normal text-primary-emphasis"><i class="fa-solid fa-location-dot"></i> {{p.prop_location|title}}</h6>
+                                    <p class="text-danger-emphasis fw-medium">
+                                        <i class="fa-solid fa-indian-rupee-sign"></i> {{ p.prop_price }} / month
+                                    </p>
+                                    <p>
+                                        {% for fac in p.facList %}
+                                            <span class="badge text-bg-success badge-sm fw-normal">{{fac|title}}</span>
+                                        {% endfor %}
+                                        <br/>
+                                        {% for pg in p.propGen %}
+                                            <span class="badge text-bg-dark badge-sm fw-normal">{{pg|upper}}</span>
+                                        {% endfor %}
+                                    </p>
+                                    <p class="card-text card_details">
+                                        {{p.prop_details|safe|truncatechars:100}}
+                                    </p>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <br/>
+            <div class="col-lg-12 text-end mt-5 pb-5 ">
+                <a href="{% url 'properties' %}">
+                    <button class="btn mybtn" type="submit"> All Properties (PGs)
+                        <i class="fa-solid fa-arrow-right-long"></i></button>
+                </a>
+            </div>
+            {% comment %} Top Rated Properties {% endcomment %}
+            {% if ratedProps %}
+            <div class="bg-light bg-gradient row mt-3 pt-5 pb-5 border-top border-3 border-tertiary">
+                <span class="heading">
+                    <h3 class="heading text-center fw-400 h-font">
+                        <span>Top Rated Properties</span>
+                    </h3>
+                </span>
+                <div id="owl-demo" class="owl-carousel owl-theme mt-5 mb-5">
+                    {% for p in ratedProps %}
+                    <div class="item">
+                        <div class="card custom_card shadow" onclick="window.location='properties/{{ p.prop_slug }}'">
+                            <img src="{{p.prop_img.url}}" class="card-img-top" alt="{{p.prop_img}}" />
+                            <div class="card-body">
+                                <h5 class="card-title theme_color">{{ p.prop_name|title|truncatechars:20 }}</h5>
+                                <h6 class="fw-normal text-primary-emphasis"><i class="fa-solid fa-location-dot"></i> {{p.prop_location|title}}</h6>
+                                <p class="text-danger-emphasis fw-medium">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i> {{ p.prop_price }} / month
+                                </p>
+                                <p>
+                                    {% for fac in p.facList %}
+                                        <span class="badge text-bg-success badge-sm fw-normal">{{fac|title}}</span>
+                                    {% endfor %}
+                                    <br/>
+                                    {% for pg in p.propGen %}
+                                        <span class="badge text-bg-dark badge-sm fw-normal">{{pg|upper}}</span>
+                                    {% endfor %}
+                                </p>
+                                <p class="card-text card_details">
+                                    {{p.prop_details|safe|truncatechars:100}}
+                                </p>
+                            </div>
+                        </div>
+                    </div>                    
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% comment %} End of Top Rated Properties {% endcomment %}
+        </div>
+    </section>
+<script>
+// Price range Slider
+var slider = document.getElementById("myRange");
+var output = document.getElementById("demo");
+output.innerHTML = slider.value;
+
+slider.oninput = function () {
+  output.innerHTML = this.value;
+};
+// Price range Slider
+</script>
+    {% else %}
+    <section class="section prop_section pt-3">
+        <h5 class="text-center fw-500">Oops!! No Property to Show</h5>
+    </section>
+    {% endif %}
+{% endblock home %}
